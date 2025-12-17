@@ -1,0 +1,41 @@
+package com.example.demo.authentication;
+
+import com.twilio.Twilio;
+import com.twilio.rest.verify.v2.service.Verification;
+import com.twilio.rest.verify.v2.service.VerificationCheck;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AuthenticationService {
+    String ACCOUNT_SID = System.getenv("TWILIO_ACCOUNT_SID");
+    String AUTH_TOKEN  = System.getenv("TWILIO_AUTH_TOKEN");
+
+    public void create_service() {
+        Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
+        com.twilio.rest.verify.v2.Service service = com.twilio.rest.verify.v2.Service.creator("My First Verify Service").create();
+        System.out.println("Verification Service Created!");
+        System.out.println(service.getSid());
+        String service_sid = service.getSid();
+    }
+    public String send_otp(String mobile_number) {
+        Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
+        Verification verification = Verification.creator(
+                        "VAfe82c18c42a75b23ec1759b8cc987827",
+                        "+91"+mobile_number,
+                        "sms")
+                .create();
+        System.out.println(verification.getStatus());
+        return verification.getStatus();
+    }
+    public String verify_otp(String otp, String mobile_number) {
+        Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
+
+        VerificationCheck verificationCheck = VerificationCheck.creator(
+                        "VAfe82c18c42a75b23ec1759b8cc987827")
+                .setTo("+91"+mobile_number)
+                .setCode(otp)
+                .create();
+        System.out.println(verificationCheck.getStatus());
+        return verificationCheck.getStatus();
+    }
+}
